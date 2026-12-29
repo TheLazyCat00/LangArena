@@ -92,7 +92,8 @@ recorded as failures, and `docs/gen.rb` refuses a results file that has any.
 
 Its container receives `/dev/dri`, which AMD and Intel GPUs need. An NVIDIA GPU
 needs the NVIDIA Container Toolkit and its own settings for the `zane_gpu`
-service, which `docker-compose.yaml` does not have.
+service, which `docker-compose.yaml` does not have. The image leaves out Mesa's
+software driver, so the suite never records CPU times as GPU times.
 
 ## C boundary and layouts
 

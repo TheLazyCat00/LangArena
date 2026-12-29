@@ -1,5 +1,5 @@
 #!/bin/sh
 set -eu
 cd "$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
-"${ZANE:-zane}" build zane
+"${ZANE:-zane}" build
 exec ./out/host/zane ../run.js "$@"

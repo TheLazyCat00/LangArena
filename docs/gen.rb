@@ -817,7 +817,7 @@ DESC
       res[lang] = main_table(key, runs)
       desc = <<-DESC
 This table shows special "hacked" configurations — excluded from official rankings. <br>
-Shows how optimization flags, or a GPU, affect performance. <br>
+Shows how optimization flags affect performance. <br>
 Hacked configs marked with <strong>-Hack</strong> suffix.<br><br>
 DESC
 

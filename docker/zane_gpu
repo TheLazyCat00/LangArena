@@ -1,7 +1,0 @@
-FROM langarena:zane
-
-# The Vulkan loader, and Mesa's drivers for AMD and Intel GPUs. Without its
-# software driver, a container that reaches no GPU stops with an error instead
-# of recording times of the CPU.
-RUN apt update && apt install -y --no-install-recommends libvulkan1 mesa-vulkan-drivers && apt clean \
-    && rm /usr/share/vulkan/icd.d/lvp_icd*.json

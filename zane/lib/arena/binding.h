@@ -10,7 +10,6 @@ typedef struct arena_buffer arena_buffer;
 typedef struct arena_sorted arena_sorted;
 extern arena_host arena_system;
 void arena_announce(arena_host *host);
-void arena_show(arena_host *host, const char *line);
 zane_bytes arena_read(arena_host *host, const char *path);
 int64_t arena_start(arena_host *host, const char *name);
 int64_t arena_finish(arena_host *host, int64_t started, int64_t actual,

@@ -54,13 +54,6 @@ Unit announce(this Host) mut {
   return Unit();
 }
 
-@primitives$Unit _ffiShow(this Host, line @primitives$String) mut foreign "arena_show";
-/// Prints a line that is not part of the suite's result protocol.
-Unit show(this Host, line String) mut {
-  this!_ffiShow(line);
-  return Unit();
-}
-
 @primitives$I64 _ffiCount(this Config) foreign "arena_count";
 Int count(this Config) => Int(this:_ffiCount());
 @primitives$String _ffiName(this Config, index @primitives$I64) foreign "arena_name";

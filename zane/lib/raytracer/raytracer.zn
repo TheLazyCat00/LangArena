@@ -44,15 +44,7 @@ Float intersect(ray Vector, sphere Sphere) {
   return tca-sqrt(r2-d2);
 }
 
-/// The ray through the middle of the view and position `x`, `y` of it.
-Vector rayAt(x Int, y Int, w Int, h Int) {
-  fw Float=Float(w);
-  fh Float=Float(h);
-  return normal(Vector((Float(x)-fw/Float(2.0))/fw, (Float(y)-fh/Float(2.0))/fh, Float(1.0)));
-}
-
-/// The brightness of what a ray meets, from 0, or -1 when it meets nothing.
-Int brightness(ray Vector, scene Array[Sphere, 3]) {
+Int pixel(ray Vector, scene Array[Sphere, 3]) {
   loop(Int(3)) {
     (i);
     sphere Sphere=scene[i];
@@ -63,17 +55,13 @@ Int brightness(ray Vector, scene Array[Sphere, 3]) {
       light Vector=Vector(Float(0.7), ~Float(1.0), Float(1.7));
       lam Float=max(Float(0.0), min(Float(1.0), dot(normal(light-point), n)));
       color Vector=scale(Vector(Float(1.0), Float(1.0), Float(1.0)), lam*Float(0.5))+scale(sphere.color, Float(0.3));
-      return Int.truncate((color.x+color.y+color.z)/Float(3.0)*Float(6.0));
+      level Int=Int.truncate((color.x+color.y+color.z)/Float(3.0)*Float(6.0));
+      lut String=String(".-+*XM");
+      if(level>=0 and level<6) {
+        return Int(lut:byteAt(level+1));
+      }
+      return Int(32);
     }
-  }
-  return ~Int(1);
-}
-
-Int pixel(ray Vector, scene Array[Sphere, 3]) {
-  level Int=brightness(ray, scene);
-  lut String=String(".-+*XM");
-  if(level>=0 and level<6) {
-    return Int(lut:byteAt(level+1));
   }
   return Int(32);
 }
@@ -112,7 +100,10 @@ Unit step(this State, iteration Int) mut {
     (y);
     loop(Int(0), this.w-1) {
       (x);
-      sum=sum+pixel(rayAt(x, y, this.w, this.h), scene);
+      fw Float=Float(this.w);
+      fh Float=Float(this.h);
+      ray Vector=normal(Vector((Float(x)-fw/Float(2.0))/fw, (Float(y)-fh/Float(2.0))/fh, Float(1.0)));
+      sum=sum+pixel(ray, scene);
     }
   }
   this.result=u32(this.result+sum);

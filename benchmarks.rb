@@ -6,10 +6,12 @@
 # Run only Lang Regex `ruby benchmarks.rb C++`
 # Run only Lang Regex and Test Regex `ruby benchmarks.rb C++ JSON`
 # Run Prod configs exclude Hack `PROD=1 ruby benchmarks.rb`
+# Run the Zane/GPU config too, needs a GPU (zane/README.md) `GPU=1 ruby benchmarks.rb`
 # Run test configs - just to check (faster finished) `TEST=1 ruby benchmarks.rb`
 
 IS_VERBOSE = ENV["VERBOSE"] == "1" # show docker commands
 IS_RUN_PROD = ENV["PROD"] == "1" # use only prod runs
+IS_RUN_GPU = ENV["GPU"] == "1" # add the runs that need a GPU
 IS_RUN_TEST = ENV["TEST"] == "1" # use test.js for testing, faster
 IS_LOG_CRASH = true # ENV["LOG_CRASH"] == "1" # log instead of crash
 IS_ONE_RUN_PER_LANG = ENV["BY_LANG"] == "1" # run only one run for each language
@@ -77,7 +79,7 @@ LANG_MASKS = {
   'gossamer' => ['./gossamer', ['.gos'], ['target', '.gos-cache']],
   'goose' => ['./goose', ['.goose'], ['target']],
   'javascript' => ['./javascript', ['.js'], []],
-  'zane' => ['./zane', ['.zn', '.c', '.h', '.coda'], ['out', 'vendor']],
+  'zane' => ['./zane', ['.zn', '.c', '.h', '.coda'], ['out', 'vendor', 'gpu']],
 }
 
 def check_source_files(verbose = false)
@@ -2602,7 +2604,7 @@ RUNS = [
 
   Run.new(
     name: "Zane",
-    build_cmd: "zane build",
+    build_cmd: "zane build zane",
     binary_name: "./out/host/zane",
     run_cmd: "./out/host/zane",
     version_cmd: "zane version; head -n 1 zane.coda",
@@ -2611,6 +2613,18 @@ RUNS = [
     group: :prod,
     deps_cmd: "zane fetch",
   ),
+
+  *(IS_RUN_GPU ? [Run.new(
+    name: "Zane/GPU",
+    build_cmd: "zane build gpu",
+    binary_name: "./out/host/gpu",
+    run_cmd: "./out/host/gpu",
+    version_cmd: "zane version; head -n 1 zane.coda",
+    dir: "/src/zane",
+    container: "zane_gpu",
+    group: :hack,
+    deps_cmd: "zane fetch",
+  )] : []),
   
 ]
 

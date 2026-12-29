@@ -77,7 +77,11 @@ driver and a GPU with 64-bit integers and 64-bit floats in shaders, and it stops
 with the reason when either is missing. A machine whose only Vulkan driver is a
 software one, such as Mesa's llvmpipe, runs the kernels on its CPU. A GPU may
 round floats in its own way, so a checksum over floats can differ on some GPUs.
-So far, the kernels have run only on llvmpipe, where every checksum matches.
+So far, all
+of the kernels have run only on llvmpipe, where every checksum matches.
+`Etc::GameOfLife` has also run on an Intel Iris Xe, in a separate Windows
+program with the same kernel: its checksum matched, and it took 0.335 s against
+0.330 s on the CPU (i7-1355U).
 
 The suite's `Zane/GPU` entry is in the "Hacking" group, and `GPU=1` adds it:
 

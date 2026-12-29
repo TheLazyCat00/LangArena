@@ -1065,6 +1065,24 @@ services:
     volumes:
       - .:/src
       - ./cache/deps/zane/packages:/opt/zane-home/packages
+      - ./cache/deps/zane/archives:/opt/zane-home/archives
       - ./cache/build/zane/out:/src/zane/out
     depends_on:
       - base
+
+  zane_gpu:
+    <<: *shared
+    image: langarena:zane_gpu
+    profiles: [gpu]
+    working_dir: /src/zane
+    build:
+      dockerfile: docker/zane_gpu
+    volumes:
+      - .:/src
+      - ./cache/deps/zane/packages:/opt/zane-home/packages
+      - ./cache/deps/zane/archives:/opt/zane-home/archives
+      - ./cache/build/zane/out:/src/zane/out
+    devices:
+      - /dev/dri
+    depends_on:
+      - zane

@@ -3,7 +3,8 @@
 All 50 LangArena workloads, ported from the Crystal reference. The manifest
 pins compiler **v0.80** and
 [`std`](https://github.com/zane-lang/std) **v0.33**, built from source. The port
-imports three of `std`'s packages: `core`, `math` and `regex`.
+imports three of `std`'s packages: `core`, `math` and `regex`. The
+[GPU version](#gpu-version) also imports `gpu`.
 
 ## Run
 
@@ -33,7 +34,9 @@ the RNG resets between preparation/warmup and measurement.
 
 ## Structure
 
-- `bin/zane`: command-line dispatch and runtime thread configuration.
+- `bin/zane`: the program with every workload on the CPU.
+- `bin/gpu`, `lib/gpuwork`: the GPU version.
+- `lib/suite`: command-line dispatch and runtime thread configuration.
 - `lib/<workload>`: native algorithms and benchmark state, one family per package.
 - `lib/codec`: compression test data and bit streams.
 - `lib/arena`: configuration, RNG, checksums, containers, and C bindings.
@@ -44,9 +47,52 @@ graph/maze traversals, and four compression codecs are native Zane.
 The parallel matrix variants spawn 4, 8, or 16 row workers and configure the
 runtime pool before measurement.
 
-Every workload runs on the CPU, as in the other languages. `std` also has a
-`gpu` package, which the port does not import: a program that uses it needs a
-Vulkan driver at run time, which the suite's Docker images do not install.
+## GPU version
+
+`bin/gpu` is a second program, which runs these workloads as GPU kernels
+through `std`'s `gpu` package and the others on the CPU:
+
+| Workload | One call of the kernel computes |
+|---|---|
+| `Matmul::*` | one element of the product; the four workloads are the same work here |
+| `CLBG::Mandelbrot` | one byte of the picture, 8 pixels |
+| `CLBG::Spectralnorm` | one element of a matrix-vector product |
+| `Etc::TextRaytracer` | the sum of one row |
+| `Etc::GameOfLife` | one cell of the next generation |
+
+The measured time includes copying a step's inputs to the GPU and its results
+back. `Etc::GameOfLife` is the exception: its cells stay on the GPU between
+generations, and the last one is read back.
+
+```sh
+zane build gpu
+./out/host/gpu ../test.js
+./out/host/gpu ../run.js Matmul
+ZANE_PROGRAM=gpu python3 tests/runner.py
+python3 tests/production.py --program gpu
+```
+
+The program prints the GPU's name before its first kernel. It needs a Vulkan
+driver and a GPU with 64-bit integers and 64-bit floats in shaders, and it stops
+with the reason when either is missing. A machine whose only Vulkan driver is a
+software one, such as Mesa's llvmpipe, runs the kernels on its CPU. A GPU may
+round floats in its own way, so a checksum over floats can differ on some GPUs.
+So far, the kernels have run only on llvmpipe, where every checksum matches.
+
+The suite's `Zane/GPU` entry is in the "Hacking" group, and `GPU=1` adds it:
+
+```sh
+docker compose build base zane
+docker compose --profile gpu build zane_gpu
+GPU=1 ruby benchmarks.rb Zane
+```
+
+Set `GPU=1` only on a machine with a GPU. Without one, the entry's tests are
+recorded as failures, and `docs/gen.rb` refuses a results file that has any.
+
+Its container receives `/dev/dri`, which AMD and Intel GPUs need. An NVIDIA GPU
+needs the NVIDIA Container Toolkit and its own settings for the `zane_gpu`
+service, which `docker-compose.yaml` does not have.
 
 ## C boundary and layouts
 
@@ -84,7 +130,9 @@ PROD=1 ruby benchmarks.rb Zane
 
 The image pins CLI v0.36 with its SHA-256 and installs compiler v0.80.
 The suite records both versions. Source-size measurements include bindings
-and exclude everything under `lib/arena/vendor`.
+and exclude everything under `lib/arena/vendor` and the GPU version.
+`zane fetch` also downloads the GPU library, about 50 MB, which only the GPU
+version links.
 
 ## Dependency
 

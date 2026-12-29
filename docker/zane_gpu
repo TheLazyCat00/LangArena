@@ -1,0 +1,4 @@
+FROM langarena:zane
+
+# The Vulkan loader, and Mesa's drivers for AMD and Intel GPUs.
+RUN apt update && apt install -y --no-install-recommends libvulkan1 mesa-vulkan-drivers && apt clean

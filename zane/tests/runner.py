@@ -2,13 +2,15 @@
 """Exercise the executable protocol and regressions against the suite fixtures."""
 import copy
 import json
+import os
 from pathlib import Path
 import subprocess
 import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-BINARY = ROOT / 'out/host/zane'
+# `ZANE_PROGRAM=gpu` tests the program with GPU kernels, which needs a GPU.
+BINARY = ROOT / 'out/host' / os.environ.get('ZANE_PROGRAM', 'zane')
 FIXTURE = json.loads((ROOT.parent / 'test.js').read_text())
 
 class RunnerTests(unittest.TestCase):

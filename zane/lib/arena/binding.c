@@ -35,6 +35,11 @@ void arena_announce(arena_host *host) {
          (int64_t)t.tv_sec * 1000 + t.tv_nsec / 1000000);
   fflush(stdout);
 }
+void arena_show(arena_host *host, const char *line) {
+  (void)host;
+  puts(line);
+  fflush(stdout);
+}
 zane_bytes arena_read(arena_host *host, const char *path) {
   (void)host;
   FILE *f = fopen(path, "rb");

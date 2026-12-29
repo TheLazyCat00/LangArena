@@ -21,6 +21,7 @@ def main():
     parser.add_argument('--shard', type=int, default=0)
     parser.add_argument('--shards', type=int, default=1)
     parser.add_argument('--timeout', type=float, default=300)
+    parser.add_argument('--program', default='zane', choices=('zane', 'gpu'))
     args = parser.parse_args()
     if args.timeout <= 0:
         parser.error('timeout must be positive')
@@ -36,7 +37,7 @@ def main():
             started = time.monotonic()
             try:
                 result = subprocess.run(
-                    [str(ROOT / 'out/host/zane'), str(path)],
+                    [str(ROOT / 'out/host' / args.program), str(path)],
                     text=True, capture_output=True, timeout=args.timeout, preexec_fn=limits,
                 )
                 print(result.stdout, end='', flush=True)
